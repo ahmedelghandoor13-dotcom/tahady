@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعرفني قد إيه؟ | تحدي الصحاب والمرتبطين والإخوات</title>
+<meta name="description" content="اعمل تحدي مصري عن نفسك وابعته لصحابك أو إخواتك أو حبيبك وشوف مين فاهمك بجد.">
+<meta property="og:title" content="تعرفني قد إيه؟ 😏">
+<meta property="og:description" content="ادخل التحدي ووريني إنك فاهمني">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--k,#8b6cff) 45%,transparent),transparent 60%) #0f0f17;background-attachment:fixed;color:#f4f4f8;line-height:1.6;min-height:100vh}
+header,main{width:min(480px,92%);margin:auto}header{display:flex;justify-content:space-between;padding-top:12px;font-weight:900}header button{width:auto;font-size:.75rem;padding:4px 10px}main{padding:16px 0 100px;text-align:center;animation:in .35s}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+h1{font-size:2.3rem;font-weight:900;margin:14px 0}em{font-style:normal;color:var(--k)}svg{width:24px;height:24px;vertical-align:middle;flex:none}
+button,input,select{font:inherit;width:100%;color:inherit;background:#1b1b28;border:1px solid #ffffff1f;border-radius:14px;padding:12px;margin:5px 0;text-align:center}button{cursor:pointer;transition:.15s}button:hover{border-color:var(--k)}button:active{transform:scale(.97)}
+.main,.chip.on{background:var(--k);color:#0f0f17;font-weight:900;border-color:var(--k)}.row{display:flex;gap:12px;align-items:center;background:#1b1b28;border:1px solid #ffffff1f;border-radius:14px;padding:14px;margin:8px 0;text-align:right}.row span{flex:1}.row svg{color:var(--k)}small{opacity:.7}
+.grid,.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt b{display:block;font-size:1.8rem}.ok{background:#1f9d63!important}.no{background:#c8374f!important;animation:shake .35s}@keyframes shake{30%{transform:translateX(8px)}70%{transform:translateX(-8px)}}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bar{height:6px;background:#ffffff1f;border-radius:9px}.bar i{display:block;height:100%;background:var(--k);border-radius:9px}
+.paper{background:#f7f3ea;color:#181820;border-radius:6px;padding:18px;margin:14px 0;border-bottom:6px dashed #aaa}.bill div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #bbb;font-size:.85rem;text-align:right}.g{color:#0a8a43}.r{color:#c8374f}.warn{background:#5a3a00;border-radius:12px;padding:10px}.paid{opacity:.5}.empty{opacity:.7}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:#15151f;border-top:1px solid #ffffff1f;padding:4px}nav button{border:0;background:none;font-size:.75rem;margin:0;padding:6px}nav svg{display:block;margin:auto}nav .on{color:var(--k)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.kc{width:100%;border-radius:18px;margin:14px 0;box-shadow:0 18px 40px #000a;animation:kc .9s cubic-bezier(.2,1.4,.4,1)}@keyframes kc{from{opacity:0;transform:perspective(900px) rotateY(90deg) scale(.6)}}
+</style>
+</head>
+<body>
+<header><span>تعرفني؟</span><button id="mute">الصوت: شغال</button></header>
+<main id="app"></main>
+<nav><button data-t="new">ابدأ</button><button data-t="mine">تحدياتي</button><button data-t="top">الترتيب</button><button data-t="bet">الشروط</button></nav>
+<script>
+// القسم (a = عام) ; سؤالك ; سؤال الطرف التاني ({n} = اسمك) ; 4 اختيارات
+const Q=`x;لو المنبه رن الساعة 7؟;المنبه رن، {n} هيعمل إيه؟;😴 خمس دقايق كمان|🔨 يكسر المنبه|🧟 يقوم زومبي|🙃 مسمعش حاجة
+a;لما ماما تقولك تعالى عاوزاك؟;ماما قالت لـ {n} تعالى، بيحس بإيه؟;😰 أنا عملت إيه|🛒 مشوار للسوبر ماركت|📱 ريموت أو موبايل|🙈 يعمل نايم
+a;النت فصل، هتعمل إيه؟;النت فصل عند {n}، هيعمل إيه؟;🤬 يشتم الراوتر|🔌 يطفيه ويشغله|😭 يعيط|👨‍👩‍👧 يكتشف إن عنده أهل
+a;لو كسبت مليون جنيه؟;{n} كسب مليون، أول حاجة؟;🚗 يجيب عربية|🍗 ياكل لحد ما يقع|✈️ يسافر ومحدش يعرف|🤫 يعمل نفسه مفلس
+a;أكلتك اللي تبيع الدنيا عشانها؟;{n} يبيع الدنيا عشان إيه؟;🍝 مكرونة بشاميل|🍗 فراخ محمرة|🍔 برجر|🥙 شاورما
+a;لما تقول أنا في الطريق؟;{n} قال أنا في الطريق، يبقى فين؟;🛏️ في السرير|🚿 في الحمام|👕 بيلبس|🚕 في الطريق بجد (معجزة)
+a;لو حد صحاك من النوم؟;صحّيت {n} من النوم، هيحصل إيه؟;👹 يتحول|🥱 يرد وينام تاني|🗯️ يقول كلام مش مفهوم|☕ يطلب شاي
+s;وقت الحساب؟;جه الحساب، {n} هيعمل إيه؟;💪 يحلف يدفع|🧮 يقسم بالآلة|🚽 يدخل الحمام|👛 ينسى المحفظة
+s;دورك في الشلة؟;إيه دور {n} في الشلة؟;🤡 المهرج|🧠 العاقل|📸 المصوراتي|🐢 المتأخر
+x;لو الشلة اتخانقت؟;خناقة في الشلة، {n} فين؟;🥊 في النص|🕊️ بيصلّح|🍿 بيتفرج|🏃 أول واحد يجري
+s;قلنالك انزل حالًا؟;قلت لـ {n} انزل، هيقول إيه؟;👟 أنا تحت|💸 مين دافع؟|📅 خليها بكرة|👻 ولا هيرد
+s;سلفت صاحبك 200 جنيه؟;{n} مسلّفك 200، هيعمل إيه؟;📞 يطالبك كل يوم|🤐 يتكسف يطلبهم|📝 يكتبها في ورقة|💨 ينساها
+l;حبيبك قالك مفيش حاجة؟;قلت لـ {n} مفيش حاجة، هيعمل إيه؟;🕵️ يفتح تحقيق|😌 يصدّق وينام|🍫 يجيب شوكولاتة|😤 يقلبها خناقة
+l;أكتر هدية تفرحك؟;أكتر هدية تفرح {n}؟;🌹 ورد|🍫 شوكولاتة|⌚ ساعة|🍕 بيتزا
+l;خروجة أحلامك؟;خروجة أحلام {n}؟;🕯️ عشا رومانسي|🎢 ملاهي|🌅 البحر|🎬 سينما
+l;بعد الخناقة؟;بعد الخناقة {n} بيعمل إيه؟;🙋 يصالح الأول|🗿 تمثال لحد ما تصالحه|🍕 يصالح بأكل|😂 يهزر كأن مفيش
+l;نسيت عيد ميلاد حبيبك؟;نسيت عيد ميلاد {n}، هيعمل إيه؟;💔 قضية كبيرة|🙂 يقول عادي (ومش عادي)|🎁 يطلب تعويض|📅 هو كمان ناسي
+s;في الفرح بتعمل إيه؟;{n} في الفرح بيعمل إيه؟;💃 يرقص|🍽️ مستني البوفيه|📸 يصوّر|🏃 يروّح بدري
+e;الأكل اللي شايله في التلاجة اختفى؟;أكل {n} اختفى من التلاجة، هيعمل إيه؟;🔎 يحقق مع البيت كله|😭 يزعل ويسكت|🗣️ ينادي ماما|😈 ينتقم
+e;ماما نادت وانت نايم ع السرير؟;ماما نادت، {n} هيعمل إيه؟;🏃 يروح جري|🙉 ولا سامع|👉 يبعت أخوه|⏳ جاي أهو
+l;أول حاجة لفتت نظرك فيه؟;أول حاجة لفتت نظر {n} فيك؟;👀 العينين|😄 الضحكة|🗣️ الكلام|✨ الأسلوب
+l;إيه اللي يصالحك بسرعة؟;إيه اللي يصالح {n} بسرعة؟;💬 كلمتين حلوين|🌹 وردة|🍔 أكلة حلوة|⏳ شوية وقت لوحده
+l;بتحب الاهتمام إزاي؟;{n} بيحب الاهتمام إزاي؟;📞 مكالمة طويلة|💌 رسالة الصبح|🎁 مفاجأة|🤝 تقف جنبه
+l;إيه اللي يضايقك أكتر؟;إيه اللي يضايق {n} أكتر؟;⏰ التأخير|📵 إنك متردش|🤥 الكدب|🙄 البرود
+l;لو معانا يوم فاضي؟;لو عندكم يوم فاضي، {n} يختار إيه؟;🌊 البحر|🎬 فيلم|🚶 تمشية طويلة|🍽️ لفة على المطاعم
+l;بتعبّر عن حبك إزاي؟;{n} بيعبّر عن حبه إزاي؟;🗨️ بالكلام|🎁 بالهدايا|🛠️ بالأفعال|🕰️ بالوقت
+p;أكتر جملة بتسمعها في البيت؟;أكتر جملة {n} بيسمعها في البيت؟;📱 سيب الموبايل|🛏️ قوم بقى|📚 ذاكر|🍽️ الأكل جاهز
+p;لما تزعل في البيت؟;{n} لما يزعل في البيت؟;🚪 يقفل على نفسه|🤐 يسكت|🗣️ يتكلم|🍕 يطلب أكل
+p;نفسك تشتغل إيه؟;{n} نفسه يشتغل في إيه؟;💻 تكنولوجيا|🩺 طب|🎨 حاجة إبداعية|💼 مشروع خاص
+p;بتحكي مشاكلك لمين؟;{n} بيحكي مشاكله لمين؟;👩 ماما|👨 بابا|👯 صحابه|🔒 محدش
+p;أحلى هدية من البيت؟;أحلى هدية {n} يتمناها؟;📱 موبايل|👟 كوتشي|💵 فلوس|✈️ سفرية
+p;بتسهر ليه؟;{n} بيسهر يعمل إيه؟;🎮 لعب|📺 مسلسلات|💬 شات|📚 مذاكرة
+p;يوم الإجازة؟;{n} يوم الإجازة بيعمل إيه؟;😴 ينام|🚶 يخرج|🎮 يلعب|👨‍👩‍👧 يقعد معانا
+e;مين بيصحى الأول؟;{n} بيصحى إمتى؟;🌅 بدري|🕙 على الضهر|⏰ بعد عشر منبهات|🌙 مبينامش أصلًا
+e;لما تعوز فلوس؟;{n} لما يعوز فلوس بيعمل إيه؟;👩 يروح لماما|👨 يروح لبابا|🤝 يستلف من أخوه|🐷 بيحوّش
+e;أكتر حاجة بتتخانقوا عليها؟;{n} بيتخانق في البيت على إيه؟;📺 التلفزيون|👕 الهدوم|🚿 دور الحمام|🍗 الأكل
+e;لو أخوك لبس هدومك؟;حد لبس هدوم {n}، هيعمل إيه؟;🗯️ يقلبها خناقة|🤝 عادي|🔒 يقفل الدولاب|🔁 يلبس هدومه
+x;مين أشطر واحد في الطبخ؟;{n} لو جاع ومفيش أكل؟;🍳 يطبخ|🛵 يطلب دليفري|🥪 يعمل ساندوتش|⏳ يستنى ماما
+e;أوضتك عاملة إزاي؟;أوضة {n} عاملة إزاي؟;✨ متروقة|🌪️ كركبة|🧺 متروقة من بره بس|📅 بتتروق في المناسبات
+s;لو الشلة مسافرة؟;الشلة مسافرة، {n} هيعمل إيه؟;📋 يرتب كل حاجة|🙋 أول واحد موافق|💸 يسأل بكام|❌ يلغي آخر لحظة
+a;أكتر حاجة بتضيع وقتك؟;أكتر حاجة بتضيع وقت {n}؟;📱 السوشيال|🎮 الألعاب|📺 المسلسلات|💭 السرحان
+a;لما تتوتر بتعمل إيه؟;{n} لما يتوتر بيعمل إيه؟;🤐 يسكت|🍫 ياكل|🚶 يتمشى|🗣️ يتكلم كتير
+a;لو رجعت بالزمن؟;لو {n} رجع بالزمن، يغيّر إيه؟;📚 الدراسة|🧑‍🤝‍🧑 ناس عرفهم|💬 كلام قاله|✨ ولا حاجة
+a;أكتر صفة متقبلهاش؟;أكتر صفة {n} ميقبلهاش؟;🤥 الكدب|🎭 النفاق|🧊 التجاهل|🦚 الغرور
+s;لما يكون عندك خبر حلو؟;{n} عنده خبر حلو، هيعمل إيه؟;📞 يتصل فورًا|📲 ينزّل ستوري|🤫 يخبيه|🎁 يعزمنا
+s;بترد على الجروب إزاي؟;{n} في جروب الشلة عامل إزاي؟;⚡ أول واحد يرد|👀 يقرا ويسكت|😂 ستيكرات بس|🔕 عامله ميوت
+s;لو صاحبك غلط؟;صاحب {n} غلط، هيعمل إيه؟;🗯️ يقوله في وشه|🛡️ يدافع قدام الناس ويعاتبه بعدين|🤐 يعدّيها|🚪 يبعد
+l;أحلى وقت في اليوم معاه؟;أحلى وقت عند {n} معاك؟;🌅 رسالة الصبح|☕ خروجة العصر|🌙 مكالمة بالليل|🎉 أي مناسبة
+l;لو زعلان منه؟;{n} لما يزعل منك بيعمل إيه؟;🤐 يسكت|🗣️ يقول على طول|🙂 يقول عادي|⏳ يستنى تلاحظ
+l;حلمكم سوا؟;{n} بيحلم بإيه ليكم؟;🏠 بيت هادي|✈️ نلف العالم|💼 مشروع سوا|🎉 فرح كبير
+e;لما تتخانقوا مين بيصالح؟;بعد الخناقة {n} بيعمل إيه؟;🙋 يصالح|🗿 يستنى|🍫 يجيب حاجة حلوة|😶 ينسى ويتكلم عادي
+e;لو أخوك محتاج مساعدة؟;أخو {n} محتاج مساعدة، هيعمل إيه؟;🏃 يساعد فورًا|💰 يطلب مقابل|😒 يساعد وهو بيزن|👨‍👩‍👧 يبلّغ ماما
+p;أكتر حاجة بتفرّحك من أهلك؟;أكتر حاجة بتفرّح {n} من أهله؟;🫂 حضن|👏 كلمة تشجيع|🎁 هدية|🚪 يسيبوه براحته
+p;لما تقع في مشكلة؟;{n} لما يقع في مشكلة؟;🗣️ يحكي على طول|🔧 يحلها لوحده|⏳ يستنى تكبر|👯 يكلم صاحبه
+m;أول مرة اتكلمنا كانت فين؟;أول مرة انت و{n} اتكلمتوا كانت فين؟;📱 أونلاين|🎓 دراسة أو شغل|👨‍👩‍👧 عن طريق حد|☕ خروجة
+m;مين بدأ الكلام؟;مين فيكم بدأ الكلام؟;🙋 أنا بدأت|💌 التاني بدأ|🤝 حد عرّفنا|🤷 جت صدفة
+m;أول انطباع أخدته عنك؟;أول انطباع {n} أخده عنك؟;😌 هادي|😎 تقيل|😄 دمك خفيف|🤨 رخم شوية
+m;أول خروجة كانت إيه؟;أول خروجة ليكم كانت إيه؟;☕ كافيه|🍔 أكل|🚶 تمشية|👥 وسط ناس
+m;أول هدية بينا كانت إيه؟;أول هدية بينكم كانت إيه؟;🌹 ورد|🍫 حاجة حلوة|🎁 حاجة تتلبس|⏳ لسه مفيش
+m;أكتر مكان بنحب نروحه؟;أكتر مكان {n} بيحب تروحوه؟;🌊 على المية|☕ كافيه|🍽️ مطعم|🚶 أي شارع نتمشى فيه
+m;أول خناقة كانت على إيه؟;أول خناقة بينكم كانت على إيه؟;📵 الرد المتأخر|🙄 الغيرة|⏰ ميعاد|😅 حاجة تافهة
+m;مين قال وحشتني الأول؟;مين فيكم قال وحشتني الأول؟;🙋 أنا|💌 التاني|🤝 في نفس الوقت|🙈 لسه محدش
+m;أول مكالمة طويلة كانت إمتى؟;أول مكالمة طويلة بينكم كانت إمتى؟;🌅 الصبح|🌇 العصر|🌙 بالليل|🌌 لحد الفجر
+m;مين فينا بيفتكر التواريخ؟;مين فيكم بيفتكر التواريخ؟;🙋 أنا|💌 التاني|🤝 الاتنين|📅 المنبه
+m;أكتر حاجة بنتكلم فيها؟;أكتر حاجة بتتكلموا فيها؟;🗓️ يومنا|🔮 المستقبل|😂 هزار|🍔 الأكل
+m;أول صورة لينا سوا كانت فين؟;أول صورة ليكم سوا كانت فين؟;🌳 خروجة|🎉 مناسبة|🤳 سيلفي سريعة|📷 لسه مفيش
+h;أول حاجة شدّتني ليك؟;إيه أول حاجة شدّت {n} ليك؟;😄 ضحكتك|🗣️ طريقة كلامك|🤍 اهتمامك|✨ شخصيتك
+h;أكتر لحظة حسيت إنك مهم عندي؟;إمتى {n} حس إنك مهم عنده؟;🤒 وقت التعب|😔 وقت الزعل|🎂 مناسبة|📞 مكالمة عادية
+l;لما يبقى يومك وحش؟;يوم {n} وحش، محتاج منك إيه؟;👂 تسمعه|🫂 تطمّنه|😂 تضحّكه|🤫 تسيبه شوية
+s;لو صاحبك اتأخر عليك ساعة؟;اتأخرت ساعة على {n}، هيعمل إيه؟;🚪 يمشي|📞 يرن كل دقيقة|🍟 يطلب ويحاسبك|🙂 عادي متعود`.split('\n').map(l=>l.split(';'));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+const load=k=>{try{return JSON.parse(localStorage[k])||[]}catch(e){return[]}},keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+const C={l:['المرتبطين','#ff4d7d'],m:['مين فاكر أكتر؟','#d67bff'],s:['الصحاب','#4f8cff'],e:['الإخوات','#22c9a5'],p:['العيلة','#ffad33']};
+const mx=d=>d.c==='m'?12:10,need=d=>d.c==='m'?Math.round(d.m*1.2):d.m;
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+const ICP={'m': 'M12 8v5l3 2M12 21a8 8 0 100-16 8 8 0 000 16zM9 2h6', 's': 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 15a6 6 0 014 6', 'l': 'M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 15 12 21 12 21z', 'e': 'M3 11l9-8 9 8v10H3zM9 21v-7h6v7', 'p': 'M12 3l9 4v5c0 5-4 8-9 9-5-1-9-4-9-9V7zM8 12l3 3 5-6'};
+// كارنيه العلامة الكاملة: [الاسم, اللقب, لون غامق, لون فاتح]
+const K={l:['كارنيه توأم الروح','حافظين بعض صم','#4a0724','#e11d5f'],m:['كارنيه الذاكرة الدهب','ولا تفصيلة بتفوت','#2a0a4a','#9b3fd9'],s:['كارنيه الصاحب الجدع','صاحب بجد مش كلام','#061a40','#2563eb'],e:['كارنيه السند','أخوة على أصلها','#04302b','#0d9488'],p:['كارنيه أقرب حد للقلب','فاهمين بعض من نظرة','#3d1c02','#d97706']};
+function kcard(cv,c,a,b,score,id){const [title,sub,dark,light]=K[c],x=cv.getContext('2d'),gold='#f6d37a';cv.width=1600;cv.height=1000;
+ const box=(px,py,w,h,r)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()};
+ const g=x.createLinearGradient(0,1000,1600,0);g.addColorStop(0,dark);g.addColorStop(1,light);box(0,0,1600,1000,70);x.fillStyle=g;x.fill();x.save();x.clip();
+ x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=3;for(let r=80;r<900;r+=55){x.beginPath();x.arc(1450,120,r,0,7);x.stroke()}
+ const sh=x.createLinearGradient(300,0,1100,800);sh.addColorStop(.35,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.14)');sh.addColorStop(.65,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(0,0,1600,1000);x.restore();
+ x.strokeStyle=gold;x.lineWidth=8;box(30,30,1540,940,48);x.stroke();x.lineWidth=2;box(48,48,1504,904,36);x.stroke();
+ const text=(t,px,py,size,color,al='center',max=1000)=>{x.font=`900 ${size}px Cairo, sans-serif`;x.fillStyle=color;x.textAlign=al;x.direction='rtl';x.fillText(t,px,py,max)};
+ // الشعار
+ x.beginPath();x.arc(190,190,95,0,7);x.fillStyle=gold;x.fill();x.save();x.translate(130,130);x.scale(5,5);x.strokeStyle=dark;x.lineWidth=2;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(ICP[c]));x.restore();
+ text(title,890,185,80,gold);text(sub,890,265,42,'rgba(255,255,255,.8)');
+ [[a,1150],[b,450]].forEach(([n,px])=>{x.fillStyle='rgba(255,255,255,.12)';box(px-300,370,600,190,30);x.fill();text(n,px,495,86,'#fff','center',540)});
+ x.beginPath();x.arc(800,465,62,0,7);x.fillStyle=gold;x.fill();text('و',800,488,66,dark);
+ text('★ ★ ★ ★ ★',800,650,60,gold);text('العلامة الكاملة '+score,800,725,52,'#fff');
+ text('تاريخ الإصدار',1500,840,30,gold,'right');text(new Date().toLocaleDateString('en-GB'),1500,895,44,'#fff','right');
+ x.save();x.translate(800,855);x.rotate(-.12);x.strokeStyle=gold;x.lineWidth=5;x.beginPath();x.arc(0,0,80,0,7);x.stroke();text('معتمد',0,0,42,gold);text('تعرفني؟',0,42,28,gold);x.restore();
+ x.fillStyle='#fff';let px=100;for(const ch of (id+id+id)){const w=ch.charCodeAt(0)%4*3+3;x.fillRect(px,815,w,65);px+=w+6}text('No. '+id.toUpperCase(),100,920,30,gold,'left')}
+function showCard(cv,...args){const draw=()=>kcard(cv,...args);draw();document.fonts&&document.fonts.load('900 60px Cairo').then(draw)}
+async function sendCard(cv){cv.toBlob(async b=>{const f=new File([b],'carnet.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.download='carnet.png';a.href=URL.createObjectURL(b);a.click()})}
+const IC={m:ic('M12 8v5l3 2M12 21a8 8 0 100-16 8 8 0 000 16zM9 2h6'),s:ic('M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 15a6 6 0 014 6'),l:ic('M12 21S3 15 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.500C21 15 12 21 12 21z'),e:ic('M3 11l9-8 9 8v10H3zM9 21v-7h6v7'),p:ic('M12 3l9 4v5c0 5-4 8-9 9-5-1-9-4-9-9V7zM8 12l3 3 5-6'),
+ new:ic('M12 5v14M5 12h14'),mine:ic('M4 6h16M4 12h16M4 18h10'),top:ic('M8 4h8v6a4 4 0 01-8 0zM8 6H4a4 4 0 004 5M16 6h4a4 4 0 01-4 5M12 14v6M8 20h8'),bet:ic('M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6')};
+let mute=false,T,actx;
+function sfx(k){if(mute)return;try{actx=actx||new AudioContext();({tap:[440],ok:[660,990],no:[196,147],win:[523,659,784,1047],tick:[900]})[k].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.09;o.frequency.value=f;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
+function show(h,c,tab){clearInterval(T);clearTimeout(T);document.body.style.setProperty('--k',c?C[c][1]:'#8b6cff');app.innerHTML=h;app.style.animation='none';void app.offsetWidth;app.style.animation='';$('nav').hidden=!tab;$$('nav button').forEach(b=>b.className=b.dataset.t===tab?'on':'')}
+const get=q=>{const r=Array.isArray(q)?['',q[0],q[0],q.slice(1).join('|')]:Q[q];return{me:r[1],you:r[2],o:r[3].split('|'),g:r[0]==='a'}};
+const pack=d=>btoa(encodeURIComponent(JSON.stringify(d))).replace(/=+$/,''),unpack=s=>JSON.parse(decodeURIComponent(atob(s)));
+const base=()=>location.href.split('#')[0],local=()=>/^file:|\/\/(localhost|127\.|192\.168\.)/.test(location.href);
+const STAKES=['ساندوتش شاورما','طبق كشري','آيس كريم','قهوة على حسابك','خروجة سينما','خروجة كاملة','من غير شرط'],LOVE=['بوكيه ورد','شوكولاتة','عشا برّه','تمشية وآيس كريم','خروجة على مزاجي','من غير شرط'];
+// اسم مقبول: حروف بس (عربي أو إنجليزي)، مش حرف واحد ولا حرف متكرر
+const valid=n=>/^[\u0621-\u064Aa-zA-Z]+( [\u0621-\u064Aa-zA-Z]+){0,2}$/.test(n)&&new Set(n.replace(/ /g,'')).size>1&&!/(.)\1\1/.test(n)&&!/^(asd|qwe|zxc|test|شسي|ضصث)/i.test(n);
+const BAD='اكتب اسمك الحقيقي (حروف بس، من غير أرقام أو رموز)';
+// أسئلة لعبة الشلة: ضيف أي سؤال بين علامتين تنصيص
+const G=['مين أول واحد تكلمه وانت في زنقة؟', 'مين بيفتكر أعياد ميلاد الكل؟', 'مين أكتر واحد سرّك معاه في أمان؟', 'مين بيقول «نازل أهو» وهو لسه في السرير؟', 'مين لو سافر هتوحشنا قعدته؟', 'مين بيصلّح بين الناس؟', 'مين أكتر واحد بيعرف يطلّعك من مودك الوحش؟', 'مين ممكن يفتح مشروع وينجح؟', 'مين بيختار المكان وفي الآخر ميعجبوش؟', 'مين أكتر واحد بيرد على الرسايل بعد يومين؟', 'مين لو معاه فلوس هيعزم الكل؟', 'مين بيحكي الحكاية وياخد فيها ساعة؟', 'مين أشطر واحد في الفِصال؟', 'مين لو تاه هيعمل نفسه عارف الطريق؟', 'مين أول واحد هينام في السهرة؟', 'مين أكتر واحد ذوقه حلو في الهدايا؟', 'مين بيضحك على النكتة بعد ما الكل يخلص؟', 'مين ممكن يبقى مشهور من غير ما يقصد؟', 'مين أكتر واحد جدع وقت الجد؟', 'مين بيعمل خطط للشلة ومحدش بينفذها؟'];
+function group(){const add=()=>{if($$('.p').length<10)$('#ps').insertAdjacentHTML('beforeend',`<input class="p" maxlength="20" placeholder="اسم اللاعب ${$$('.p').length+1}">`)};
+ show(`<h2>مين أكتر واحد؟</h2><p>موبايل واحد يلف على الشلة، وكل واحد يصوّت في السر. اللي صوته يطلع مع الأغلبية ياخد نقطة. من 3 لـ 10.</p><div id="ps"></div><button id="add">+ لاعب كمان</button><h3>كام سؤال؟</h3><select id="nq"><option>5</option><option>8</option><option>12</option></select><p id="err"></p><button class="main" id="go">ابدأ</button><button id="back">رجوع</button>`,'s');
+ add();add();add();$('#add').onclick=add;$('#back').onclick=()=>home();
+ $('#go').onclick=()=>{const p=$$('.p').map(x=>x.value.trim()).filter(Boolean);
+  if(p.length<3)return $('#err').textContent='لازم 3 على الأقل';if(!p.every(valid))return $('#err').textContent=BAD;if(new Set(p).size<p.length)return $('#err').textContent='فيه اسمين متكررين، ميّزهم';
+  turn({p,q:mix(G).slice(0,+$('#nq').value),i:0,v:[],log:[],pts:{}})}}
+function turn(g){const who=g.p[g.v.length];show(`<small>سؤال ${g.i+1} من ${g.q.length}</small><h2>ادّي الموبايل لـ</h2><h1><em>${esc(who)}</em></h1><p>محدش يبص 👀</p><button class="main" id="me">أنا ${esc(who)}</button>`,'s');
+ $('#me').onclick=()=>{const others=g.p.filter(x=>x!==who);show(`<h2>${g.q[g.i]}</h2><div class="grid">${others.map(x=>`<button class="v">${esc(x)}</button>`).join('')}</div>`,'s');
+  $$('.v').forEach((b,k)=>b.onclick=()=>{sfx('tap');g.v.push(others[k]);g.v.length<g.p.length?turn(g):reveal(g)})}}
+function reveal(g){const n={};g.v.forEach(x=>n[x]=(n[x]||0)+1);const r=Object.entries(n).sort((a,b)=>b[1]-a[1]),top=r.filter(x=>x[1]===r[0][1]).map(x=>x[0]);
+ const got=r[0][1]>1?g.p.filter((p,i)=>top.includes(g.v[i])):[];got.forEach(p=>g.pts[p]=(g.pts[p]||0)+1);g.log.push([g.q[g.i],top.join(' و ')]);sfx('win');
+ show(`<p>${g.q[g.i]}</p><h1><em>${esc(top.join(' و '))}</em></h1>${r.map(x=>`<div class="row"><span>${esc(x[0])}</span><small>أصوات: ${x[1]}</small></div>`).join('')}<p>${got.length?'+1 لـ '+esc(got.join('، ')):'الأصوات اتفرقت.. مفيش نقط'}</p><button class="main" id="next">${g.i+1<g.q.length?'السؤال اللي بعده':'النتيجة النهائية'}</button>`,'s');
+ $('#next').onclick=()=>{g.i++;g.v=[];g.i<g.q.length?turn(g):final(g)}}
+function final(g){const lv=[...new Set(Object.values(g.pts))].sort((a,b)=>b-a).slice(0,g.p.length>=8?5:3);show(`<h2>المراكز</h2>${lv.map((v,i)=>`<div class="row"><b>${['🥇','🥈','🥉','4','5'][i]}</b><span>${esc(g.p.filter(p=>g.pts[p]===v).join(' و '))}</span><small>نقط: ${v}</small></div>`).join('')||'<p>محدش أخد نقط المرة دي</p>'}<h2>حصيلة القعدة</h2><div class="paper bill">${g.log.map(l=>`<div><span>${l[0]}</span><b>${esc(l[1])}</b></div>`).join('')}</div><button class="main" id="again">جولة تانية</button><button id="back">الرئيسية</button>`,'s');$('#again').onclick=group;$('#back').onclick=()=>home()}
+function home(msg=''){show(`<section class="hero"><h1>تعرفني <em>قد إيه؟</em></h1><p>${msg||'اعمل امتحان عن نفسك.. واللي يخسر يجيب.'}</p></section>${Object.entries(C).map(([k,c])=>`<button class="row cat" data-c="${k}" style="--k:${c[1]}">${IC[k]}<span>${c[0]}</span><small>ابدأ ←</small></button>`).join('')}`,'','new');
+ app.insertAdjacentHTML('beforeend','<button class="main" id="group">قعدة الشلة: مين أكتر واحد؟</button>');$('#group').onclick=group;
+ $$('.cat').forEach(b=>b.onclick=()=>{sfx('tap');setup(b.dataset.c)})}
+function setup(c,pre){const L='lm'.includes(c)?LOVE:STAKES;let st=pre&&pre!=='من غير شرط'?pre:L[0];
+ show(`<h2>${IC[c]} ${C[c][0]}</h2><input id="name" maxlength="20" placeholder="اسمك"><h3>لو خسر، يجيبلك إيه؟</h3><div class="chips">${L.map(s=>`<button class="chip${s===st?' on':''}">${s}</button>`).join('')}</div><input id="custom" maxlength="40" placeholder="أو اكتب شرطك" value="${pre&&!L.includes(pre)?esc(pre):''}"><h3>النجاح من كام؟</h3><select id="mark">${[6,7,8].map(m=>`<option value="${m}"${m===7?' selected':''}>${need({c,m})} من ${mx({c})}</option>`).join('')}</select><p id="err"></p><button class="main" id="go">ابدأ الأسئلة</button><button id="back">رجوع</button>`,c);
+ $$('.chip').forEach(b=>b.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');st=b.textContent;$('#custom').value=''});
+ $('#back').onclick=()=>home();
+ $('#go').onclick=()=>{const n=$('#name').value.trim();if(!valid(n))return $('#err').textContent=BAD;const ids=k=>mix(Q.map((q,i)=>i).filter(i=>Q[i][0]===k)),own=ids(c),all=ids('a'),take=Math.min(7,own.length);
+  make({id:Math.random().toString(36).slice(2,8),n,c,s:$('#custom').value.trim()||st,m:+$('#mark').value,q:c==='m'?[...own.slice(0,9),ids('h')[0]]:mix([...own.slice(0,take),...all.slice(0,10-take)]),a:[]},c==='m'?[...own.slice(9),...ids('h').slice(1)]:[...own.slice(take),...all.slice(10-take)])}}
+const card=(d,i,t)=>`<div class="bar"><i style="width:${i*10}%"></i></div><small>سؤال ${i+1} من ${d.q.length}${d.c==='m'&&i===9?' · السؤال التقيل بـ 3 نقط 🔥':''}</small><h2>${esc(t)}</h2><div class="grid">${get(d.q[i]).o.map(o=>{const [e,...w]=o.split(' ');return`<button class="opt"><b>${esc(e)}</b>${esc(w.join(' '))}</button>`}).join('')}</div>`;
+function make(d,spare){const i=d.a.length;if(i===d.q.length)return predict(d);
+ show(card(d,i,get(d.q[i]).me)+`<button id="skip">غيّر السؤال</button><button id="own">اكتب سؤالك</button>`,d.c);
+ $$('.opt').forEach((b,k)=>b.onclick=()=>{sfx('tap');d.a.push(k);make(d,spare)});
+ $('#skip').onclick=()=>{const old=d.q[i],t=Array.isArray(old)?null:Q[old][0],k=spare.findIndex(x=>!t||Q[x][0]===t);if(k<0)return;d.q[i]=spare.splice(k,1)[0];if(t)spare.push(old);make(d,spare)};
+ $('#own').onclick=()=>{show(`<h2>سؤالك إنت</h2><input class="f" maxlength="60" placeholder="السؤال">${[1,2,3,4].map(k=>`<input class="f" maxlength="25" placeholder="اختيار ${k}">`).join('')}<p id="err"></p><button class="main" id="add">ضيف السؤال</button><button id="back">رجوع</button>`,d.c);
+  $('#back').onclick=()=>make(d,spare);$('#add').onclick=()=>{const v=$$('.f').map(x=>x.value.trim());if(v.some(x=>!x))return $('#err').textContent='املا كل الخانات';d.q[i]=[v[0],...v.slice(1).map((t,k)=>(k+1)+'️⃣ '+t)];make(d,spare)}}}
+function predict(d){show(`<h2>تتوقع يجيب كام من ${mx(d)}؟</h2><p>هيشوف توقعك بعد ما يخلص 👀</p><div class="nums">${[...Array(mx(d)+1).keys()].map(i=>`<button class="num">${i}</button>`).join('')}</div>`,d.c);
+ $$('.num').forEach((b,i)=>b.onclick=()=>{d.g=i;const l=load('mine');l.unshift({id:d.id,c:d.c,url:base()+'#'+pack(d)});keep('mine',l.slice(0,30));share(base()+'#'+pack(d),d.c)})}
+function share(url,c){const msg=(c==='m'?'فاكر تفاصيلنا؟ وريني ❤️':c==='l'?'بتقول إنك حافظني.. أثبت 👀':'عاملك امتحان عني.. وريني تعرفني قد إيه 👀')+'\n'+url;
+ show(`<h2>التحدي جاهز</h2>${local()?'<div class="warn"><b>خد بالك:</b> الموقع شغال على جهازك بس، واللينك ده مش هيفتح عند حد. ارفعه على النت الأول.</div>':''}<input id="url" readonly dir="ltr" value="${esc(url)}"><button class="main" id="wa">ابعت على واتساب</button><button id="more">ابعت من تطبيق تاني</button><button id="back">الرئيسية</button>`,c);
+ $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+ $('#more').onclick=async()=>{try{if(navigator.share)await navigator.share({text:msg});else{await navigator.clipboard.writeText(url);$('#more').textContent='اللينك اتنسخ'}}catch(e){$('#url').select()}};
+ $('#back').onclick=()=>home()}
+function join(d){const bet=d.s!=='من غير شرط';show(`<h1>${esc(d.n)} <em>بيتحداك</em></h1><div class="paper"><h3>شرط التحدي</h3><p>10 أسئلة، 20 ثانية للسؤال، والنجاح من ${need(d)}/${mx(d)}.${d.c==='m'?' آخر سؤال بـ 3 نقط.':''}</p>${bet?`<p>لو خسرت تجيبله: <b>${esc(d.s)}</b></p><p>ولو قفلتها ${mx(d)}/${mx(d)} يبقى ${esc(d.n)} هو اللي عليه.</p>`:'<p>تحدي من غير شرط.</p>'}</div><input id="name" maxlength="20" placeholder="اسمك"><p id="err"></p><button class="main" id="go">${bet?'موافق على الشرط، ابدأ':'ابدأ'}</button>${bet?'<button id="no">أرفض الشرط، والعب من غير حاجة</button>':''}`,d.c);
+ if(bet)$('#no').onclick=()=>{const v=$('#name').value;d.s='من غير شرط';d.no=1;join(d);$('#name').value=v};
+ $('#go').onclick=()=>{const me=$('#name').value.trim();if(!valid(me))return $('#err').textContent=BAD;versus(d,me)}}
+function versus(d,me){let n=3;show(`<h2>${esc(me)}</h2><h1><em>VS</em></h1><h2>${esc(d.n)}</h2><h1 id="count">3</h1>`,d.c);sfx('tap');
+ T=setInterval(()=>{if(--n){$('#count').textContent=n;sfx('tap')}else{sfx('ok');play(d,me,[],true)}},800)}
+function play(d,me,got,help){const i=got.length;if(i===d.q.length)return result(d,me,got);const right=d.a[i];let left=20,h=help;
+ show(card(d,i,get(d.q[i]).you.replace('{n}',d.n))+`<p id="say"></p><p id="time">20</p>${help?'<button id="half">احذف إجابتين (مرة واحدة)</button>':''}`,d.c);
+ const answer=k=>{clearInterval(T);const ok=k===right,o=$$('.opt');o.forEach(x=>x.disabled=true);o[right].classList.add('ok');if(k>=0&&!ok)o[k].classList.add('no');sfx(ok?'ok':'no');
+  $('#say').textContent=k<0?'الوقت خلص':mix(ok?['الله ينور','انت مذاكره ولا إيه؟','في الجون']:['يا ساتر','الحساب بيقرب منك','ركّز معانا'])[0];T=setTimeout(()=>play(d,me,[...got,ok],h),1300)};
+ $$('.opt').forEach((b,k)=>b.onclick=()=>answer(k));
+ if(help)$('#half').onclick=()=>{h=false;mix([0,1,2,3].filter(k=>k!==right)).slice(0,2).forEach(k=>$$('.opt')[k].style.visibility='hidden');$('#half').remove()};
+ T=setInterval(()=>{$('#time').textContent=--left;if(left<6)sfx('tick');if(left<=0)answer(-1)},1000)}
+function result(d,me,got){const x=mx(d),s=got.reduce((t,v,i)=>t+(v?(d.c==='m'&&i===9?3:1):0),0),pass=s>=need(d),bet=d.s!=='من غير شرط';
+ const title=s===x?('lm'.includes(d.c)?'حافظك صم':'توأم روح'):pass?'نجحت':s>=4?'محتاج مراجعة':'محتاجين قعدة تعارف';
+ const who=!bet||(pass&&s<x)?'':s===x?d.n:me,deal=who?`على ${who}: ${d.s}`:'محدش عليه حاجة';
+ const sum=g=>{const x=got.filter((v,i)=>get(d.q[i]).g===g);return`${x.filter(Boolean).length}/${x.length}`};
+ show(`<div class="paper bill"><h3>فاتورة ${esc(me)}</h3>${d.q.map((q,i)=>`<div><span>${esc(get(q).you.replace('{n}',d.n))}</span><b class="${got[i]?'g':'r'}">${got[i]?'✓':'✗'}</b></div>`).join('')}<h1>${s}/${x}</h1><h3>${title}</h3><p>توقّع ${esc(d.n)}: ${d.g}/${x}</p><p>${d.c==='m'?'السؤال التقيل: '+(got[9]?'جبته 🔥':'وقع منك'):'أسئلة عامة '+sum(true)+' · أسئلة '+C[d.c][0]+' '+sum(false)}</p><p><b>${esc(deal)}</b></p></div>${s===x?'<canvas class="kc" id="kc"></canvas><button class="main" id="dl">ابعت أو نزّل الكارنيه 🪪</button>':''}<button class="main" id="wa">ابعت النتيجة لـ ${esc(d.n)}</button><button id="img">نزّل كارت للستوري</button><button id="rev">دورك: امتحنه إنت</button>`,d.c);
+ sfx(pass?'win':'no');
+ if(s===x){showCard($('#kc'),d.c,d.n,me,s+'/'+x,d.id);$('#dl').onclick=()=>sendCard($('#kc'))}
+ $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(`جبت ${s}/${x}. ${deal}\nافتح علشان تتسجل عندك:\n${base()}#r=${pack({id:d.id,c:d.c,to:d.n,me,s,x,no:d.no,g:d.g,w:who,st:d.s})}`),'_blank');
+ $('#rev').onclick=()=>{history.replaceState(null,'',location.pathname);setup(d.c,d.s);$('#name').value=me};
+ $('#img').onclick=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.fillStyle='#0f0f17';x.fillRect(0,0,1080,1920);x.fillStyle=C[d.c][1];x.fillRect(0,0,1080,24);x.textAlign='center';x.direction='rtl';
+  [['تعرفني قد إيه؟',80,280,'#fff'],[me+' في امتحان '+d.n,54,480,'#bbb'],[s+'/'+x,300,900,C[d.c][1]],[title,90,1100,'#fff'],['التوقع كان '+d.g+'/'+x,54,1280,'#bbb'],[deal,60,1450,'#fff'],['جرّب إنت',50,1780,'#888']].forEach(([t,z,y,k])=>{x.fillStyle=k;x.font=`900 ${z}px Cairo`;x.fillText(t,540,y,960)});
+  const a=document.createElement('a');a.download='result.png';a.href=c.toDataURL();a.click()}}
+const none='<p class="empty">لسه مفيش حاجة هنا. اعمل تحدي، ولما صاحبك يبعتلك النتيجة افتح اللينك بتاعها.</p>';
+function mine(){const l=load('mine'),res=load('res');show(`<h2>تحدياتي</h2>${l.map(m=>`<button class="row m">${IC[m.c]}<span>${C[m.c][0]}</span><small>${res.filter(r=>r.id===m.id).length} لعبوا · ابعت تاني</small></button>`).join('')||none}`,'','mine');$$('.m').forEach((b,i)=>b.onclick=()=>share(l[i].url,l[i].c))}
+function top10(){const res=load('res').sort((a,b)=>b.s/(b.x||10)-a.s/(a.x||10));show(`<h2>مين يعرفك أكتر</h2>${res.map((r,i)=>`<div class="row" data-i="${i}"><b>${i+1}</b><span>${esc(r.me)} (${C[r.c][0]})${r.no?' · رفض الشرط':''}${+r.s===+r.x?' · 🪪 كارنيه':''}</span><small>${+r.s}/${+r.x||10}</small></div>`).join('')||none}<canvas class="kc" id="kc" hidden></canvas><button class="main" id="dl" hidden>ابعت أو نزّل الكارنيه 🪪</button>`,'','top');
+ $$('[data-i]').forEach(el=>{const r=res[el.dataset.i];if(+r.s!==+r.x)return;el.onclick=()=>{$('#kc').hidden=$('#dl').hidden=false;showCard($('#kc'),r.c,String(r.to),String(r.me),+r.s+'/'+ +r.x,String(r.id));$('#dl').onclick=()=>sendCard($('#kc'));$('#kc').scrollIntoView&&$('#kc').scrollIntoView()}})}
+function bets(){const res=load('res'),l=res.filter(r=>r.w);show(`<h2>الشروط</h2>${l.map(r=>`<button class="row b${r.paid?' paid':''}">${IC.bet}<span>على ${esc(r.w)}: ${esc(r.st)}</span><small>${r.paid?'اتنفّذ ✓':'لسه'}</small></button>`).join('')||none}`,'','bet');$$('.b').forEach((b,i)=>b.onclick=()=>{l[i].paid=!l[i].paid;keep('res',res);bets()})}
+function start(){const h=location.hash.slice(1);if(!h)return home();try{
+ if(h.startsWith('r=')){const r=unpack(h.slice(2));if(!C[r.c])throw 0;r.s=+r.s;const l=load('res').filter(x=>!(x.id===r.id&&x.me===r.me));l.push(r);keep('res',l);history.replaceState(null,'',location.pathname);return top10()}
+ const d=unpack(h);if(!(d.n&&d.s&&C[d.c]&&d.q.length===10&&d.a.length===10&&d.q.every(q=>get(q).o.length===4)))throw 0;d.m=+d.m;if(d.s==='من غير رهان')d.s='من غير شرط';d.g=+d.g;join(d)}catch(e){home('اللينك ده ناقص أو قديم، اطلبه تاني.')}}
+$$('nav button').forEach(b=>{b.innerHTML=IC[b.dataset.t]+b.textContent;b.onclick=()=>({new:home,mine,top:top10,bet:bets})[b.dataset.t]()});
+$('#mute').onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?'الصوت: مقفول':'الصوت: شغال'};
+addEventListener('hashchange',start);start();
+</script>
+</body>
+</html>
